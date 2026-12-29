@@ -1,0 +1,111 @@
+/**
+ * Sandbox provider factory. piwork always runs agent tools inside bubblewrap.
+ * Host/direct execution is not supported; preflight failures fail closed.
+ */
+import { BwrapSandboxProvider } from './bwrap/bwrap.provider';
+import { SandboxError } from './sandbox';
+import type {
+  SandboxExecOptions,
+  SandboxExecResult,
+  SandboxGlobOptions,
+  SandboxPolicy,
+  SandboxProvider,
+  SandboxSession,
+  SandboxTerminalHandle,
+  SandboxTerminalOptions,
+} from './sandbox';
+
+export interface CreateProviderOptions {
+  audit?: (message: string) => void;
+  /** Test seam: override backend instances by name. */
+  providers?: Record<string, SandboxProvider>;
+}
+
+export async function createSandboxProvider(
+  policy: SandboxPolicy,
+  opts: CreateProviderOptions = {},
+): Promise<SandboxProvider> {
+  const audit = opts.audit ?? ((message: string) => console.warn(message));
+  const override = opts.providers?.bwrap;
+  const provider =
+    override ??
+    new BwrapSandboxProvider({
+      bwrapPath: policy.bwrapPath,
+      nodePath: policy.nodePath,
+      audit,
+    });
+
+  if (policy.backend !== 'bwrap') {
+    throw new SandboxError(
+      'E_SANDBOX_START',
+      `sandbox backend ${policy.backend} is not supported; piwork requires bwrap`,
+    );
+  }
+
+  const preflight = await provider.preflight();
+  if (!preflight.ok) {
+    throw new SandboxError('E_SANDBOX_START', `sandbox unavailable: ${preflight.detail}`);
+  }
+  return provider;
+}
+
+/**
+ * Defers provider.start() until the first tool operation, so pure chat turns
+ * never spawn a sandbox. A failed start stays failed for the whole turn
+ * (fail closed); dispose() tears down the real session if it ever started.
+ */
+export function lazySandboxSession(
+  provider: SandboxProvider,
+  policy: SandboxPolicy,
+): SandboxSession {
+  let started: Promise<SandboxSession> | null = null;
+  let disposed = false;
+  const ensure = (): Promise<SandboxSession> => {
+    if (disposed) {
+      return Promise.reject(new SandboxError('E_SANDBOX_DEAD', 'sandbox session disposed'));
+    }
+    if (!started) started = provider.start(policy);
+    return started;
+  };
+  return {
+    async readFile(path) {
+      return (await ensure()).readFile(path);
+    },
+    async access(path, mode) {
+      return (await ensure()).access(path, mode);
+    },
+    async writeFile(path, content) {
+      return (await ensure()).writeFile(path, content);
+    },
+    async mkdir(path) {
+      return (await ensure()).mkdir(path);
+    },
+    async exists(path) {
+      return (await ensure()).exists(path);
+    },
+    async stat(path) {
+      return (await ensure()).stat(path);
+    },
+    async readdir(path) {
+      return (await ensure()).readdir(path);
+    },
+    async detectImageMimeType(path) {
+      return (await ensure()).detectImageMimeType(path);
+    },
+    async glob(pattern, cwd, opts: SandboxGlobOptions) {
+      return (await ensure()).glob(pattern, cwd, opts);
+    },
+    async exec(command, opts: SandboxExecOptions): Promise<SandboxExecResult> {
+      return (await ensure()).exec(command, opts);
+    },
+    async openTerminal(opts: SandboxTerminalOptions): Promise<SandboxTerminalHandle> {
+      return (await ensure()).openTerminal(opts);
+    },
+    async dispose() {
+      disposed = true;
+      if (!started) return;
+      const session = await started.catch(() => null);
+      await session?.dispose();
+    },
+  };
+}

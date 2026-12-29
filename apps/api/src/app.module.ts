@@ -1,0 +1,31 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { AgentsModule } from './agents/agents.module';
+import { AuthModule } from './auth/auth.module';
+import { ChatModule } from './chat/chat.module';
+import { ConversationsModule } from './conversations/conversations.module';
+import { I18nModule } from './i18n/i18n.module';
+import { ModelProvidersModule } from './model-providers/model-providers.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { SandboxSettingsModule } from './sandbox-settings/sandbox-settings.module';
+import { SkillsModule } from './skills/skills.module';
+import { UsersModule } from './users/users.module';
+import { WorkspacesModule } from './workspaces/workspaces.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    I18nModule,
+    PrismaModule,
+    AuthModule,
+    AgentsModule,
+    SkillsModule,
+    ConversationsModule,
+    ChatModule,
+    ModelProvidersModule,
+    WorkspacesModule,
+    UsersModule,
+    SandboxSettingsModule,
+  ],
+})
+export class AppModule {}

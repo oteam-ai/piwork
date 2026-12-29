@@ -1,0 +1,27 @@
+{
+  "name": "oteam",
+  "version": "0.1.10",
+  "private": true,
+  "packageManager": "pnpm@12.4.1",
+  "bin": {
+    "oteam": "bin/oteam.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @oteam/shared build && turbo run dev",
+    "start": "node bin/oteam.mjs",
+    "build": "turbo run build",
+    "release:build": "node scripts/build-release.mjs",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:push": "pnpm --filter @oteam/api prisma:push",
+    "db:seed": "pnpm --filter @oteam/api exec ts-node src/agents/seed.ts",
+    "skills:connect": "node scripts/skills-connect.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3"
+  }
+}
