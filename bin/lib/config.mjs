@@ -9,7 +9,7 @@ function envTemplate() {
     t('envTemplate.dataHome'),
     '#',
     t('envTemplate.sandbox'),
-    'OTEAM_SANDBOX=required',
+    'PIWORK_SANDBOX=auto',
     'OTEAM_SANDBOX_BACKEND=bwrap',
     t('envTemplate.maxPermission'),
     t('envTemplate.agentNetwork'),
@@ -81,6 +81,6 @@ export function loadRuntimeEnv(home) {
     if (env[key] === undefined) env[key] = value;
   }
   env.PIWORK_HOME = home;
-  if (!env.OTEAM_SANDBOX) env.OTEAM_SANDBOX = 'auto';
+  if (!env.PIWORK_SANDBOX) env.PIWORK_SANDBOX = 'auto';
   return { env, envFile };
 }

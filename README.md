@@ -22,11 +22,10 @@ The web app listens on `http://localhost:5080` and the API on `5081`. The first 
 
 1. Configure a model provider and API key in Settings. Chat uses the enabled default model; the composer has no model picker.
 2. Install `.zip` skill packages in Settings → Skills. Installed skills are team-visible and published to every agent.
-3. The sandbox is fixed to `bwrap`. Direct host execution is not supported.
+3. The sandbox prefers `bwrap`. Direct host execution is allowed, and the default mode is `auto`: if the sandbox is unavailable, tools fall back to the host with a warning.
 
 ## Removed from oteam
 
 - Knowledge bases, MCP, usage/quotas, and the terminal
 - In-chat model selection
 - User-facing skill library; skills are installed by administrators
-- Direct/host sandbox execution; `bwrap` is the default and only backend

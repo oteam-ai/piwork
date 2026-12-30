@@ -128,7 +128,7 @@ export async function doctorCommand() {
   );
 
   const backend = env.OTEAM_SANDBOX_BACKEND || 'bwrap';
-  const mode = env.OTEAM_SANDBOX || 'auto';
+  const mode = env.PIWORK_SANDBOX || 'auto';
   if (process.platform === 'linux') {
     const bwrap = findOnPath('bwrap');
     const docker = findOnPath('docker');

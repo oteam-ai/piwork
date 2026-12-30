@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'no
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-export const SANDBOX_BACKENDS = ['bwrap'] as const;
+export const SANDBOX_BACKENDS = ['host', 'bwrap', 'docker'] as const;
 export type SandboxBackend = (typeof SANDBOX_BACKENDS)[number];
 
 export interface SandboxSettings {
@@ -70,8 +70,9 @@ export function writeSandboxSettings(
 }
 
 /** Env overlay applied on top of process.env when resolving each turn's policy. */
-export function sandboxSettingsEnvOverlay(_env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return { OTEAM_SANDBOX_BACKEND: 'bwrap', OTEAM_SANDBOX: 'required' };
+export function sandboxSettingsEnvOverlay(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const settings = readSandboxSettings(env);
+  return settings ? { OTEAM_SANDBOX_BACKEND: settings.backend } : {};
 }
 
 export function clearSandboxSettingsCache(): void {

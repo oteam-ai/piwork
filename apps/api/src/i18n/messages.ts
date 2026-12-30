@@ -191,7 +191,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'sandboxSettings.unavailable':
       'sandbox requirements not met, selection unchanged: {message}',
     'sandboxSettings.hostRequired':
-      'the host backend is not allowed while OTEAM_SANDBOX=required (the default); choose bwrap or docker',
+      'the host backend is not allowed while PIWORK_SANDBOX=required; choose bwrap or docker',
     'mcp.notFound': 'MCP server not found',
     'mcp.forbidden': 'you cannot manage this MCP server',
     'mcp.notGlobal': 'only a team (global) MCP server can be added to your library',
@@ -346,7 +346,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'sandboxSettings.invalidBackend': '未知的沙箱后端',
     'sandboxSettings.unavailable': '系统条件不满足，未切换：{message}',
     'sandboxSettings.hostRequired':
-      'OTEAM_SANDBOX=required（默认）时不允许使用直接运行后端，请选择 bwrap 或 docker',
+      'PIWORK_SANDBOX=required 时不允许使用直接运行后端，请选择 bwrap 或 docker',
     'usage.quotaExceeded': '您的本月 token 额度已用完',
     'usage.turnInProgress': '此账号已有正在运行的回合',
     'usage.reservationFailed': '无法预留用量名额，请重试',

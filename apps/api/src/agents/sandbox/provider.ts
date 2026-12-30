@@ -1,8 +1,14 @@
 /**
- * Sandbox provider factory. piwork always runs agent tools inside bubblewrap.
- * Host/direct execution is not supported; preflight failures fail closed.
+ * Sandbox provider factory + mode semantics.
+ * - required: the selected backend must pass preflight; host is rejected
+ *   outright (it can never satisfy production). Fail closed, no fallback.
+ * - auto: preferred backend, falling back to host with a loud audit warning
+ *   when preflight fails (development convenience only).
+ * - off: host backend with a loud warning.
  */
 import { BwrapSandboxProvider } from './bwrap/bwrap.provider';
+import { DockerSandboxProvider } from './docker/docker.provider';
+import { HostSandboxProvider } from './host/host.provider';
 import { SandboxError } from './sandbox';
 import type {
   SandboxExecOptions,
@@ -26,27 +32,65 @@ export async function createSandboxProvider(
   opts: CreateProviderOptions = {},
 ): Promise<SandboxProvider> {
   const audit = opts.audit ?? ((message: string) => console.warn(message));
-  const override = opts.providers?.bwrap;
-  const provider =
-    override ??
-    new BwrapSandboxProvider({
-      bwrapPath: policy.bwrapPath,
-      nodePath: policy.nodePath,
-      audit,
-    });
+  const make = (name: string): SandboxProvider => {
+    const override = opts.providers?.[name];
+    if (override) return override;
+    if (name === 'bwrap') {
+      return new BwrapSandboxProvider({
+        bwrapPath: policy.bwrapPath,
+        nodePath: policy.nodePath,
+        audit,
+      });
+    }
+    if (name === 'docker') {
+      return new DockerSandboxProvider({
+        dockerPath: policy.dockerPath,
+        image: policy.dockerImage,
+        audit,
+      });
+    }
+    if (name === 'host') return new HostSandboxProvider();
+    throw new SandboxError('E_BAD_REQUEST', `unknown sandbox backend: ${name}`);
+  };
 
-  if (policy.backend !== 'bwrap') {
-    throw new SandboxError(
-      'E_SANDBOX_START',
-      `sandbox backend ${policy.backend} is not supported; piwork requires bwrap`,
-    );
+  if (policy.mode === 'off') {
+    audit('[sandbox] mode=off — HOST BACKEND, NOT A SECURITY BOUNDARY');
+    return make('host');
   }
 
-  const preflight = await provider.preflight();
-  if (!preflight.ok) {
+  // bwrap is Linux-only; docker also runs on macOS/Windows. On other platforms
+  // ignore any other configured backend and run directly on the host backend
+  // (single-user development convenience).
+  if (process.platform !== 'linux' && policy.backend !== 'docker') {
+    audit(
+      `[sandbox] non-Linux platform (${process.platform}) — sandbox mode ignored, ` +
+        'HOST backend — NOT A SECURITY BOUNDARY',
+    );
+    return make('host');
+  }
+
+  if (policy.backend === 'host') {
+    if (policy.mode === 'required') {
+      throw new SandboxError(
+        'E_SANDBOX_START',
+        'host backend cannot satisfy PIWORK_SANDBOX=required',
+      );
+    }
+    audit('[sandbox] WARNING: host backend selected — NOT A SECURITY BOUNDARY');
+    return make('host');
+  }
+
+  const preferred = make(policy.backend);
+  const preflight = await preferred.preflight();
+  if (preflight.ok) return preferred;
+  if (policy.mode === 'required') {
     throw new SandboxError('E_SANDBOX_START', `sandbox unavailable: ${preflight.detail}`);
   }
-  return provider;
+  audit(
+    `[sandbox] WARNING: ${policy.backend} preflight failed (${preflight.detail}); ` +
+      'falling back to HOST backend — NOT A SECURITY BOUNDARY',
+  );
+  return make('host');
 }
 
 /**

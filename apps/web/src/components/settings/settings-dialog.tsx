@@ -39,9 +39,10 @@ import type { Locale } from '@/i18n/messages';
 import { ModelsIcon, ModelsSection } from './models-section';
 import { UsersIcon, UsersSection } from './users-section';
 import { SkillsIcon, SkillsSection } from './skills-section';
+import { SandboxIcon, SandboxSection } from './sandbox-section';
 import { cn } from '@/lib/utils';
 
-type SettingsTab = 'profile' | 'general' | 'models' | 'users' | 'skills';
+type SettingsTab = 'profile' | 'general' | 'models' | 'users' | 'skills' | 'sandbox';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -448,7 +449,7 @@ export function SettingsDialog({
   // Admin tabs disappear when the viewer is not (or no longer) an admin;
   // fall back to profile so a stale selection never renders admin content.
   useEffect(() => {
-    if (!user?.isAdmin && (tab === 'models' || tab === 'users' || tab === 'skills')) {
+    if (!user?.isAdmin && (tab === 'models' || tab === 'users' || tab === 'skills' || tab === 'sandbox')) {
       setTab('profile');
     }
   }, [user?.isAdmin, tab]);
@@ -463,6 +464,7 @@ export function SettingsDialog({
         { key: 'users', label: t('settings.users'), Icon: UsersIcon },
         { key: 'models', label: t('settings.models'), Icon: ModelsIcon },
         { key: 'skills', label: t('settings.skills'), Icon: SkillsIcon },
+        { key: 'sandbox', label: t('settings.sandbox'), Icon: SandboxIcon },
       ]
     : [];
 
@@ -561,6 +563,8 @@ export function SettingsDialog({
                 user?.isAdmin && <UsersSection me={user} />
               ) : tab === 'skills' ? (
                 user?.isAdmin && <SkillsSection />
+              ) : tab === 'sandbox' ? (
+                user?.isAdmin && <SandboxSection />
               ) : user?.isAdmin ? (
                 <ModelsSection />
               ) : null}

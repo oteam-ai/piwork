@@ -118,7 +118,7 @@ export async function statusCommand() {
   process.stdout.write(
     `${t('status.sandbox', {
       backend: env.OTEAM_SANDBOX_BACKEND || 'bwrap',
-      mode: env.OTEAM_SANDBOX || 'auto',
+      mode: env.PIWORK_SANDBOX || 'auto',
     })}\n`,
   );
 }

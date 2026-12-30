@@ -864,7 +864,7 @@ export interface AgentRunContext {
 
 ```dotenv
 # 沙箱：required=生产必须；auto=有 bwrap 则用（开发）；off=单用户开发（危险）
-OTEAM_SANDBOX=required
+PIWORK_SANDBOX=required
 # 后端：bwrap（默认）| docker（容器，跨平台）| host（开发直连，非安全边界）
 OTEAM_SANDBOX_BACKEND=bwrap
 OTEAM_SANDBOX_BIN=/usr/bin/bwrap
@@ -997,7 +997,7 @@ bwrap --unshare-all --die-with-parent \
       /bin/sh -c 'echo ok'
 ```
 
-- 输出 `ok`：可启用 `OTEAM_SANDBOX=required`。
+- 输出 `ok`：可启用 `PIWORK_SANDBOX=required`。
 - 报 “No permissions to create a new namespace”：
   - 检查 `/proc/sys/kernel/unprivileged_userns_clone`、AppArmor 限制；
   - 或安装 setuid bwrap；
@@ -1030,7 +1030,7 @@ bwrap --unshare-all --die-with-parent \
 ### 11.5 回滚
 
 - P0 安全修复不回滚。
-- P1 可用 `OTEAM_SANDBOX=auto/off` 临时回退（仅限单用户/开发）；生产不建议回退到 off。
+- P1 可用 `PIWORK_SANDBOX=auto/off` 临时回退（仅限单用户/开发）；生产不建议回退到 off。
 - 出问题时优先修复沙箱配置/挂载，而不是关闭边界；关闭必须记录审计并通知管理员。
 - 回滚前确认旧版本是否仍存在 C1–C5；如果存在，不要回滚到该版本。
 
@@ -1045,7 +1045,7 @@ bwrap --unshare-all --die-with-parent \
 
 1. 确认影响范围：哪些用户/会话/密钥。
 2. 立即轮换 provider key、市场 token、GitHub token、会话密钥。
-3. 禁用相关 agent/CLI，开启 `OTEAM_SANDBOX=required`。
+3. 禁用相关 agent/CLI，开启 `PIWORK_SANDBOX=required`。
 4. 保留日志/审计，排查越界路径与命令。
 5. 修复后做回归测试，更新本文件。
 
@@ -1217,7 +1217,7 @@ host/             host 直连后端（开发用，同一 path-policy/env/限额�
 关键语义：
 
 - **后端切换**：`OTEAM_SANDBOX_BACKEND=bwrap|docker|host`（未知后端显式报错；docker 见附录 I）。
-- **mode**：`OTEAM_SANDBOX=required`（默认）预检失败即拒绝执行，host 在 required 下直接拒绝；`auto` 预检失败降级 host 并打醒目告警；`off` 恒 host + 告警。
+- **mode**：`PIWORK_SANDBOX=auto`（默认）预检失败降级 host 并打醒目告警；`required` 预检失败即拒绝执行，host 在 required 下直接拒绝；`off` 恒 host + 告警。
 - **fail closed**：child 退出 → 所有 pending 与后续请求 `E_SANDBOX_DEAD`，绝不回退宿主；Pi loader 失败同样终止本轮。
 - **惰性启动**：纯聊天轮次不 spawn 沙箱；首个工具调用才 start（实测冷启动约 110ms）。
 - **停止即中止**：客户端断开（停止按钮）经 `chat.controller` 的 `AbortController` → `AgentRunContext.signal` → `pi.adapter` 调 `session.abort()`，中止在跑工具的 signal → 沙箱 `exec.kill` 杀进程组并 dispose；实测断开后约 2s 内无 bwrap/tool-host/sleep 残留。
@@ -1235,7 +1235,7 @@ host/             host 直连后端（开发用，同一 path-policy/env/限额�
 
 在 P1 隔离基础上做了 4 项面向易用性的调整。**这些调整有意放宽了部分隔离**，多用户生产部署需知悉取舍：
 
-1. **非 Linux 直跑 host**：`createSandboxProvider` 在 `process.platform !== 'linux'` 时忽略 `OTEAM_SANDBOX`/`OTEAM_SANDBOX_BACKEND`，直接返回 host 后端并打醒目告警（**例外**：显式选择 docker 后端时不忽略，见附录 I）。macOS/Windows/BSD 仅供单用户开发，**不是安全边界**。
+1. **非 Linux 直跑 host**：`createSandboxProvider` 在 `process.platform !== 'linux'` 时忽略 `PIWORK_SANDBOX`/`OTEAM_SANDBOX_BACKEND`，直接返回 host 后端并打醒目告警（**例外**：显式选择 docker 后端时不忽略，见附录 I）。macOS/Windows/BSD 仅供单用户开发，**不是安全边界**。
 2. **网络默认放开**：`resolveSandboxPolicy` 的 `network` 改为 `env.OTEAM_AGENT_NETWORK !== 'off'`，即所有权限默认 `--share-net`（并 ro-bind `/etc/resolv.conf`）；`OTEAM_AGENT_NETWORK=off` 是显式关闭开关。原“仅 danger-full-access 联网”的钳制取消。代价：沙箱内可访问宿主网络（含内网/云元数据），P2 的 egress allowlist 仍待做。
 3. **用户 home 映射为 /workspace**：bwrap 把 `$OTEAM_USER_HOME` 绑定到沙箱内 `/workspace`（`--bind $USER_HOME /workspace`），不再以宿主绝对路径呈现；workspace 子目录映射为 `/workspace/<rel>`。宿主真实路径与兄弟用户目录在沙箱内不可见。host 后端不做映射（恒等视图）。
 4. **~ 指向 /workspace**：`HOME=/workspace`，合成 passwd 的 agent 家目录也设为 `/workspace`，故 `echo ~`、`os.userInfo().homedir` 与 `HOME` 一致。

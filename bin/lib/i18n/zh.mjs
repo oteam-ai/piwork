@@ -61,15 +61,15 @@ export default {
   'sandbox.nonLinux':
     '非 Linux 平台：沙箱模式被忽略，agent 工具直接在宿主机运行（仅建议单用户使用）。',
   'sandbox.disabled':
-    '沙箱已关闭（backend=host 或 OTEAM_SANDBOX=off）：agent 工具直接在宿主机运行，仅建议开发环境使用。',
+    '沙箱已关闭（backend=host 或 PIWORK_SANDBOX=off）：agent 工具直接在宿主机运行，仅建议开发环境使用。',
   'sandbox.dockerMissingRequired':
-    '警告：选择了 docker 沙箱但未找到 docker 命令，agent 工具调用将被拒绝（OTEAM_SANDBOX=required）。',
+    '警告：选择了 docker 沙箱但未找到 docker 命令，agent 工具调用将被拒绝（PIWORK_SANDBOX=required）。',
   'sandbox.dockerMissingFallback':
     '警告：选择了 docker 沙箱但未找到 docker 命令，agent 工具将回退到 host 后端（不是安全边界）。',
   'sandbox.dockerEnabled':
     'docker 沙箱已启用：请确认本地已拉取镜像 oteamai/oteamos（docker pull oteamai/oteamos）。',
   'sandbox.bwrapMissingRequired':
-    '警告：未找到 bubblewrap（bwrap），OTEAM_SANDBOX=required 时 agent 工具调用将被拒绝。可安装 bubblewrap，或改用 OTEAM_SANDBOX=auto/off。',
+    '警告：未找到 bubblewrap（bwrap），PIWORK_SANDBOX=required 时 agent 工具调用将被拒绝。可安装 bubblewrap，或改用 PIWORK_SANDBOX=auto/off。',
   'sandbox.bwrapMissingFallback':
     '警告：未找到 bubblewrap（bwrap），agent 工具将回退到 host 后端运行（不是安全边界）。建议安装 bubblewrap 或配置 docker 沙箱后端。',
   'sandbox.bwrapAvailable': 'bubblewrap 沙箱可用。',
@@ -132,7 +132,7 @@ export default {
   'status.database': '数据库：{file}（{size}）',
   'status.dbMissing': '数据库：{file}（未创建）',
   'status.command': '命令：{file}',
-  'status.sandbox': '沙箱：backend={backend}，OTEAM_SANDBOX={mode}',
+  'status.sandbox': '沙箱：backend={backend}，PIWORK_SANDBOX={mode}',
 
   'update.npmMissing': '未找到 npm，无法检查更新。',
   'update.queryFailed': '无法查询最新版本（请检查网络）。',
@@ -178,7 +178,7 @@ export default {
   'doctor.bwrap': 'bubblewrap',
   'doctor.docker': 'docker',
   'doctor.sandboxConfig': '沙箱配置',
-  'doctor.sandboxConfigDetail': 'backend={backend}，OTEAM_SANDBOX={mode}',
+  'doctor.sandboxConfigDetail': 'backend={backend}，PIWORK_SANDBOX={mode}',
   'doctor.sandbox': '沙箱',
   'doctor.nonLinuxDetail': '非 Linux 平台：agent 工具直接在宿主机运行',
   'doctor.pageindex': 'PageIndex 运行时',

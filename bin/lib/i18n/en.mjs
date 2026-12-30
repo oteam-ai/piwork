@@ -64,15 +64,15 @@ export default {
   'sandbox.nonLinux':
     'Non-Linux platform: sandbox mode is ignored; agent tools run directly on the host (single-user use only).',
   'sandbox.disabled':
-    'Sandbox disabled (backend=host or OTEAM_SANDBOX=off): agent tools run directly on the host; development use only.',
+    'Sandbox disabled (backend=host or PIWORK_SANDBOX=off): agent tools run directly on the host; development use only.',
   'sandbox.dockerMissingRequired':
-    'Warning: the docker sandbox is selected but the docker command was not found; agent tool calls will be rejected (OTEAM_SANDBOX=required).',
+    'Warning: the docker sandbox is selected but the docker command was not found; agent tool calls will be rejected (PIWORK_SANDBOX=required).',
   'sandbox.dockerMissingFallback':
     'Warning: the docker sandbox is selected but the docker command was not found; agent tools fall back to the host backend (not a security boundary).',
   'sandbox.dockerEnabled':
     'Docker sandbox enabled: make sure the image oteamai/oteamos is present locally (docker pull oteamai/oteamos).',
   'sandbox.bwrapMissingRequired':
-    'Warning: bubblewrap (bwrap) was not found; with OTEAM_SANDBOX=required agent tool calls will be rejected. Install bubblewrap or set OTEAM_SANDBOX=auto/off.',
+    'Warning: bubblewrap (bwrap) was not found; with PIWORK_SANDBOX=required agent tool calls will be rejected. Install bubblewrap or set PIWORK_SANDBOX=auto/off.',
   'sandbox.bwrapMissingFallback':
     'Warning: bubblewrap (bwrap) was not found; agent tools fall back to the host backend (not a security boundary). Install bubblewrap or configure the docker sandbox backend.',
   'sandbox.bwrapAvailable': 'bubblewrap sandbox is available.',
@@ -138,7 +138,7 @@ export default {
   'status.database': 'Database: {file} ({size})',
   'status.dbMissing': 'Database: {file} (not created)',
   'status.command': 'Command: {file}',
-  'status.sandbox': 'Sandbox: backend={backend}, OTEAM_SANDBOX={mode}',
+  'status.sandbox': 'Sandbox: backend={backend}, PIWORK_SANDBOX={mode}',
 
   'update.npmMissing': 'npm was not found; cannot check for updates.',
   'update.queryFailed': 'Could not query the latest version (check your network).',
@@ -186,7 +186,7 @@ export default {
   'doctor.bwrap': 'bubblewrap',
   'doctor.docker': 'docker',
   'doctor.sandboxConfig': 'Sandbox config',
-  'doctor.sandboxConfigDetail': 'backend={backend}, OTEAM_SANDBOX={mode}',
+  'doctor.sandboxConfigDetail': 'backend={backend}, PIWORK_SANDBOX={mode}',
   'doctor.sandbox': 'Sandbox',
   'doctor.nonLinuxDetail': 'non-Linux platform: agent tools run directly on the host',
   'doctor.pageindex': 'PageIndex runtime',

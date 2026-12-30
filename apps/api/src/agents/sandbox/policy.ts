@@ -19,7 +19,9 @@ export interface SandboxPolicyContext {
 const MODES: readonly SandboxMode[] = ['required', 'auto', 'off'];
 
 export function parseSandboxMode(raw: string | undefined): SandboxMode {
-  // Invalid values fail closed to required.
+  // Unset defaults to auto so a missing sandbox falls back to host.
+  // Invalid values still fail closed to required.
+  if (raw === undefined || raw === '') return 'auto';
   return MODES.includes(raw as SandboxMode) ? (raw as SandboxMode) : 'required';
 }
 
@@ -30,8 +32,8 @@ export function resolveSandboxPolicy(
   const oteamHome = env.PIWORK_HOME ?? join(homedir(), '.piwork');
   const runtimeDir = env.OTEAM_RUNTIME_DIR ?? join(oteamHome, '.runtime');
   return {
-    backend: 'bwrap',
-    mode: 'required',
+    backend: env.OTEAM_SANDBOX_BACKEND ?? 'bwrap',
+    mode: parseSandboxMode(env.PIWORK_SANDBOX),
     permission: context.permission,
     // Network is open by default for every permission; OTEAM_AGENT_NETWORK=off
     // is the explicit opt-out.

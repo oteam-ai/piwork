@@ -154,7 +154,7 @@ async function main() {
       PIWORK_HOME: home,
       OTEAM_RUNTIME_DIR: runtimeDir,
       OTEAM_AGENT_NETWORK: 'off',
-      OTEAM_SANDBOX: backendArg === 'host' ? 'off' : 'required',
+      PIWORK_SANDBOX: backendArg === 'host' ? 'off' : 'required',
       OTEAM_SANDBOX_BACKEND: backendArg,
       OTEAM_SANDBOX_DOCKER_IMAGE: process.env.OTEAM_SANDBOX_DOCKER_IMAGE,
     },

@@ -10,7 +10,9 @@ import {
   lazySandboxSession,
 } from '../src/agents/sandbox/provider.ts';
 import { DEFAULT_SANDBOX_LIMITS } from '../src/agents/sandbox/sandbox.ts';
+import { HostSandboxProvider } from '../src/agents/sandbox/host/host.provider.ts';
 import { BwrapSandboxProvider } from '../src/agents/sandbox/bwrap/bwrap.provider.ts';
+import { DockerSandboxProvider } from '../src/agents/sandbox/docker/docker.provider.ts';
 
 const TEST_DIR = fileURLToPath(new URL('.', import.meta.url));
 const SESSION_METHODS = [
@@ -42,41 +44,89 @@ function fakeProvider(name, preflightOk) {
   };
 }
 
-test('policy defaults: bwrap backend, required mode, network open by default', () => {
+test('policy defaults: bwrap backend, auto mode, network open by default', () => {
   const policy = policyFor();
   assert.equal(policy.backend, 'bwrap');
-  assert.equal(policy.mode, 'required');
+  assert.equal(policy.mode, 'auto');
   assert.equal(policy.network, true);
   assert.deepEqual(policy.limits, DEFAULT_SANDBOX_LIMITS);
   const danger = policyFor({ permission: 'danger-full-access' });
   assert.equal(danger.network, true);
   const off = policyFor({}, { OTEAM_AGENT_NETWORK: 'off' });
   assert.equal(off.network, false);
-  const ignoredHost = policyFor({}, { OTEAM_SANDBOX_BACKEND: 'host', OTEAM_SANDBOX: 'off' });
-  assert.equal(ignoredHost.backend, 'bwrap');
-  assert.equal(ignoredHost.mode, 'required');
+  const badMode = policyFor({}, { PIWORK_SANDBOX: 'whatever' });
+  assert.equal(badMode.mode, 'required');
+  const host = policyFor({}, { OTEAM_SANDBOX_BACKEND: 'host', PIWORK_SANDBOX: 'off' });
+  assert.equal(host.backend, 'host');
+  assert.equal(host.mode, 'off');
 });
 
-test('required + passing preflight returns bwrap', async () => {
+test('required + passing preflight returns the preferred backend', async () => {
   const bwrap = fakeProvider('bwrap', true);
-  const provider = await createSandboxProvider(policyFor(), { providers: { bwrap } });
+  const provider = await createSandboxProvider(
+    policyFor({}, { PIWORK_SANDBOX: 'required' }),
+    { providers: { bwrap } },
+  );
   assert.equal(provider, bwrap);
 });
 
-test('failing preflight throws, never falls back to host', async () => {
+test('required + failing preflight throws, never falls back', async () => {
   const bwrap = fakeProvider('bwrap', false);
+  const host = fakeProvider('host', true);
   await assert.rejects(
-    createSandboxProvider(policyFor(), { providers: { bwrap } }),
+    createSandboxProvider(policyFor({}, { PIWORK_SANDBOX: 'required' }), {
+      providers: { bwrap, host },
+    }),
     (err) => err.code === 'E_SANDBOX_START',
   );
 });
 
-test('non-bwrap backend is rejected', async () => {
-  const policy = { ...policyFor(), backend: 'host' };
+test('host backend is rejected under required', async () => {
   await assert.rejects(
-    createSandboxProvider(policy, { providers: { bwrap: fakeProvider('bwrap', true) } }),
+    createSandboxProvider(
+      policyFor({}, { PIWORK_SANDBOX: 'required', OTEAM_SANDBOX_BACKEND: 'host' }),
+      { providers: { host: fakeProvider('host', true) } },
+    ),
     (err) => err.code === 'E_SANDBOX_START',
   );
+});
+
+test('auto falls back to host with a loud warning', async () => {
+  const warnings = [];
+  const host = fakeProvider('host', true);
+  const provider = await createSandboxProvider(policyFor(), {
+    providers: { bwrap: fakeProvider('bwrap', false), host },
+    audit: (m) => warnings.push(m),
+  });
+  assert.equal(provider, host);
+  assert.ok(warnings.some((w) => w.includes('NOT A SECURITY BOUNDARY')));
+});
+
+test('off always uses host with a warning', async () => {
+  const warnings = [];
+  const host = fakeProvider('host', true);
+  const provider = await createSandboxProvider(
+    policyFor({}, { PIWORK_SANDBOX: 'off' }),
+    { providers: { host }, audit: (m) => warnings.push(m) },
+  );
+  assert.equal(provider, host);
+  assert.ok(warnings.some((w) => w.includes('NOT A SECURITY BOUNDARY')));
+});
+
+test('unknown backend throws an explicit error', async () => {
+  await assert.rejects(
+    createSandboxProvider(policyFor({}, { OTEAM_SANDBOX_BACKEND: 'vm' })),
+    (err) => err.code === 'E_BAD_REQUEST' && /unknown sandbox backend/.test(err.message),
+  );
+});
+
+test('docker backend is selected when its preflight passes', async () => {
+  const docker = fakeProvider('docker', true);
+  const provider = await createSandboxProvider(
+    policyFor({}, { OTEAM_SANDBOX_BACKEND: 'docker' }),
+    { providers: { docker } },
+  );
+  assert.equal(provider, docker);
 });
 
 test('lazy session defers start and disposes cleanly', async () => {
@@ -100,8 +150,12 @@ test('lazy session defers start and disposes cleanly', async () => {
   await assert.rejects(lazy.readFile('/z'), (err) => err.code === 'E_SANDBOX_DEAD');
 });
 
-test('viewPaths: bwrap maps user home to /workspace', () => {
+test('viewPaths: host is identity, bwrap maps user home to /workspace', () => {
   const policy = policyFor({ workspacePath: undefined });
+  const hostView = new HostSandboxProvider().viewPaths(policy);
+  assert.equal(hostView.home, policy.userHome);
+  assert.equal(hostView.workspace, policy.userHome);
+
   const bwrapView = new BwrapSandboxProvider().viewPaths(policy);
   assert.equal(bwrapView.home, '/workspace');
   assert.equal(bwrapView.workspace, '/workspace');
@@ -111,6 +165,10 @@ test('viewPaths: bwrap maps user home to /workspace', () => {
   const nestedView = new BwrapSandboxProvider().viewPaths(nested);
   assert.equal(nestedView.home, '/workspace');
   assert.equal(nestedView.workspace, '/workspace/ws');
+
+  const dockerView = new DockerSandboxProvider().viewPaths(nested);
+  assert.equal(dockerView.home, '/workspace');
+  assert.equal(dockerView.workspace, '/workspace/ws');
 });
 
 test('bwrap backend returns objects implementing the full SandboxSession', async (t) => {
