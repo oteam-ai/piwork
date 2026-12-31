@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { OteamLockup } from './oteam-lockup';
+import { PiworkLockup } from './piwork-lockup';
 
 interface BrandSplashProps {
   /** Announced to screen readers while the app boots. */
@@ -11,13 +11,13 @@ interface BrandSplashProps {
 export function BrandSplash({ label = '加载中…', exiting = false }: BrandSplashProps) {
   return (
     <div
-      className={cn('oteam-splash', exiting && 'oteam-splash--leaving')}
+      className={cn('piwork-splash', exiting && 'piwork-splash--leaving')}
       role="status"
       aria-live="polite"
       aria-busy={!exiting}
     >
-      <OteamLockup animated className="oteam-splash__lockup" />
-      <p className="oteam-splash__slogan">让AI在企业里真干活</p>
+      <PiworkLockup className="piwork-splash__lockup" />
+      <p className="piwork-splash__slogan">一句话，创建你的行业 Agent</p>
       <span className="sr-only">{label}</span>
     </div>
   );

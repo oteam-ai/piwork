@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { OteamMark } from '@/components/brand/oteam-mark';
+import { PiworkMark } from '@/components/brand/piwork-mark';
 import { api } from '@/lib/api';
 import { notifyModelsUpdated } from '@/lib/model-events';
 import { useI18n } from '@/i18n';
@@ -284,7 +284,7 @@ function ModelPickerDialog({
         <div className="max-h-64 overflow-y-auto">
           {loading ? (
             <div className="flex flex-col items-center gap-2 py-6">
-              <OteamMark animated className="size-7" />
+              <PiworkMark animated className="size-7" />
               <p className="text-center text-sm text-muted-foreground">
                 {t('settings.models.fetching')}
               </p>
