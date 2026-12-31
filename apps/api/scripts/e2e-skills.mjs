@@ -90,7 +90,7 @@ async function register(name) {
   const email = `skills-e2e-${name}-${RUN_ID}@example.com`;
   const result = await request('/auth/register', {
     method: 'POST',
-    body: { name: `Skills E2E ${name}`, email, password: 'skills-e2e-password' },
+    body: { name: `Skills E2E ${name}`, email, password: 'Skills-E2e-1!' },
   });
   assert.equal(result.status, 201, `register ${name} failed: ${JSON.stringify(result.body)}`);
   return result.body;

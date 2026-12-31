@@ -1,13 +1,21 @@
 import type {
+  AdminConfig,
   Agent,
+  AuthBindingsResponse,
+  AuthProvidersResponse,
   AuthResponse,
+  CaptchaResponse,
   Conversation,
+  EmailCodeResponse,
   Message,
   ModelDefinition,
   ModelProviderConfig,
+  OAuthAccountsConfig,
+  OAuthProviderId,
   Skill,
   SkillSummary,
   SkillVisibility,
+  SmtpConfig,
   User,
   Workspace,
   WorkspaceDirListing,
@@ -82,16 +90,45 @@ async function request<T>(
 }
 
 export const api = {
-  login: (email: string, password: string) =>
+  login: (identifier: string, password: string) =>
     request<AuthResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ identifier, password }),
     }),
-  register: (name: string, email: string, password: string) =>
+  register: (data: {
+    username?: string;
+    email: string;
+    password: string;
+    name?: string;
+  }) =>
     request<AuthResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify(data),
     }),
+  authProviders: () => request<AuthProvidersResponse>('/auth/providers'),
+  authBindings: () => request<AuthBindingsResponse>('/auth/bindings'),
+  unbindAccount: (provider: OAuthProviderId) =>
+    request<AuthBindingsResponse>(
+      `/auth/bindings/${encodeURIComponent(provider)}`,
+      { method: 'DELETE' },
+    ),
+  captcha: () => request<CaptchaResponse>('/auth/captcha'),
+  sendEmailCode: (
+    email: string,
+    purpose: 'login' | 'register' = 'login',
+    captcha?: { captchaId: string; captchaAnswer: string },
+  ) =>
+    request<EmailCodeResponse>('/auth/email-code/send', {
+      method: 'POST',
+      body: JSON.stringify({ email, purpose, ...captcha }),
+    }),
+  loginWithEmailCode: (email: string, code: string, name?: string) =>
+    request<AuthResponse>('/auth/email-code/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, ...(name ? { name } : {}) }),
+    }),
+  oauthStartUrl: (provider: OAuthProviderId) =>
+    `${BASE}/api/auth/oauth/${encodeURIComponent(provider)}/start`,
   me: () => request<{ user: User }>('/auth/me'),
   updateProfile: (data: {
     name?: string;
@@ -104,6 +141,21 @@ export const api = {
       body: JSON.stringify(data),
     }),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  adminConfig: () => request<AdminConfig>('/admin/config'),
+  updateSmtpConfig: (smtp: SmtpConfig) =>
+    request<{ smtp: SmtpConfig }>('/admin/config/smtp', {
+      method: 'PUT',
+      body: JSON.stringify(smtp),
+    }),
+  testSmtpConfig: () =>
+    request<{ sent: boolean }>('/admin/config/smtp/test', {
+      method: 'POST',
+    }),
+  updateAccountConfig: (accounts: OAuthAccountsConfig) =>
+    request<{ accounts: OAuthAccountsConfig }>('/admin/config/accounts', {
+      method: 'PUT',
+      body: JSON.stringify(accounts),
+    }),
   users: () => request<User[]>('/users'),
   updateUserAdmin: (id: string, isAdmin: boolean) =>
     request<User>(`/users/${encodeURIComponent(id)}`, {

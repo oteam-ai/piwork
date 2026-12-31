@@ -44,6 +44,7 @@ export class UsersService {
   private toPublic(user: {
     id: string;
     email: string;
+    username: string | null;
     name: string;
     avatar: string | null;
     isAdmin: boolean;
@@ -52,6 +53,7 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      username: user.username,
       name: user.name,
       avatar: user.avatar,
       isAdmin: user.isAdmin,

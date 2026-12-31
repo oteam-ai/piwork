@@ -11,6 +11,7 @@ datasource db {
 model User {
   id                   String                  @id @default(cuid())
   email                String                  @unique
+  username             String?                 @unique
   name                 String
   avatar               String?
   passwordHash         String
@@ -19,12 +20,60 @@ model User {
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
   sessions             Session[]
+  accounts             Account[]
   conversations        Conversation[]
   workspaces           Workspace[]
   skills               Skill[]                 @relation("SkillOwner")
   skillShares          SkillShare[]
   skillBindings        AgentSkillBinding[]
   skillPublishes       AgentSkill[]            @relation("SkillPublisher")
+}
+
+/// Linked third-party identity (WeChat, Google, Apple, Windows Live, Meta).
+model Account {
+  id                String   @id @default(cuid())
+  provider          String
+  providerAccountId String
+  email             String?
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Short-lived one-time email verification code for passwordless sign-in.
+model EmailCode {
+  id        String   @id @default(cuid())
+  email     String
+  purpose   String   @default("login")
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
+}
+
+/// One-time human verification challenge required before sending an email code.
+model HumanChallenge {
+  id         String   @id @default(cuid())
+  answerHash String
+  attempts   Int      @default(0)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}
+
+/// Pending OAuth authorization state, checked and consumed on callback.
+model OAuthState {
+  id        String   @id @default(cuid())
+  state     String   @unique
+  provider  String
+  mode      String   @default("login")
+  userId    String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Workspace {
@@ -91,6 +140,13 @@ model Message {
   /// JSON-encoded AgentTurnTrace for assistant turns (thinking, tools, timings).
   trace          String?
   createdAt      DateTime     @default(now())
+}
+
+/// System-wide configuration managed by administrators (SMTP, OAuth providers).
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 /// System-wide model provider configuration, shared by all users and
