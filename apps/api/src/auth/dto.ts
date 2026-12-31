@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -7,27 +8,77 @@ import {
   MinLength,
 } from 'class-validator';
 
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
+const PASSWORD_PATTERN =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,128}$/;
+
 export class RegisterDto {
+  @IsOptional()
+  @IsString()
+  @Matches(USERNAME_PATTERN, { message: 'auth.invalidUsername' })
+  username?: string;
+
   @IsEmail()
   email!: string;
 
+  @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(64)
-  name!: string;
+  name?: string;
 
   @IsString()
   @MinLength(8)
   @MaxLength(128)
+  @Matches(PASSWORD_PATTERN, { message: 'auth.weakPassword' })
   password!: string;
 }
 
 export class LoginDto {
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(254)
+  identifier?: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(128)
+  password!: string;
+}
+
+export class SendEmailCodeDto {
   @IsEmail()
   email!: string;
 
+  @IsOptional()
+  @IsIn(['login', 'register'])
+  purpose?: 'login' | 'register';
+
   @IsString()
-  password!: string;
+  @MaxLength(64)
+  captchaId!: string;
+
+  @IsString()
+  @Matches(/^[A-Za-z0-9]{4}$/, { message: 'auth.captchaInvalid' })
+  captchaAnswer!: string;
+}
+
+export class EmailCodeLoginDto {
+  @IsEmail()
+  email!: string;
+
+  @Matches(/^\d{6}$/, { message: 'auth.invalidCodeFormat' })
+  code!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  name?: string;
 }
 
 export class UpdateProfileDto {
@@ -38,6 +89,11 @@ export class UpdateProfileDto {
   name?: string;
 
   @IsOptional()
+  @IsString()
+  @Matches(USERNAME_PATTERN, { message: 'auth.invalidUsername' })
+  username?: string;
+
+  @IsOptional()
   @IsEmail()
   email?: string;
 
@@ -45,6 +101,7 @@ export class UpdateProfileDto {
   @IsString()
   @MinLength(8)
   @MaxLength(128)
+  @Matches(PASSWORD_PATTERN, { message: 'auth.weakPassword' })
   password?: string;
 
   /** Data URL of a square avatar; an empty string clears it. */

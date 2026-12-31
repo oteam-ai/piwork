@@ -20,6 +20,8 @@ export interface Agent {
 export interface User {
   id: string;
   email: string;
+  /** Optional unique login handle in addition to email. */
+  username: string | null;
   name: string;
   /** Square avatar as a data URL, or null when the user has none. */
   avatar: string | null;
@@ -502,6 +504,100 @@ export interface Message {
 export interface AuthResponse {
   user: User;
   token: string;
+}
+
+export type OAuthProviderId =
+  | 'wechat'
+  | 'google'
+  | 'apple'
+  | 'microsoft'
+  | 'meta';
+
+export interface AuthProvidersResponse {
+  emailCode: boolean;
+  oauth: Record<OAuthProviderId, boolean>;
+}
+
+export interface OAuthBindingInfo {
+  provider: OAuthProviderId;
+  enabled: boolean;
+  bound: boolean;
+  email: string | null;
+}
+
+export interface AuthBindingsResponse {
+  providers: OAuthBindingInfo[];
+}
+
+export interface EmailCodeResponse {
+  sent: boolean;
+  cooldownSeconds: number;
+  /** Present only in local/development setups without an email provider. */
+  devCode?: string;
+}
+
+export interface CaptchaResponse {
+  id: string;
+  /** SVG data URL rendered as an image on the client. */
+  image: string;
+  expiresIn: number;
+}
+
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  username: string;
+  password: string;
+  fromEmail: string;
+  fromName: string;
+}
+
+export interface WeChatAccountConfig {
+  enabled: boolean;
+  appId: string;
+  appSecret: string;
+}
+
+export interface GoogleAccountConfig {
+  enabled: boolean;
+  clientId: string;
+  clientSecret: string;
+}
+
+export interface AppleAccountConfig {
+  enabled: boolean;
+  clientId: string;
+  teamId: string;
+  keyId: string;
+  privateKey: string;
+}
+
+export interface MicrosoftAccountConfig {
+  enabled: boolean;
+  clientId: string;
+  clientSecret: string;
+}
+
+export interface MetaAccountConfig {
+  enabled: boolean;
+  appId: string;
+  appSecret: string;
+}
+
+export interface OAuthAccountsConfig {
+  wechat: WeChatAccountConfig;
+  google: GoogleAccountConfig;
+  apple: AppleAccountConfig;
+  microsoft: MicrosoftAccountConfig;
+  meta: MetaAccountConfig;
+}
+
+export interface AdminConfig {
+  smtp: SmtpConfig;
+  accounts: OAuthAccountsConfig;
+  /** Public API origin used to build OAuth callback URLs. */
+  callbackBase: string;
 }
 
 export interface KnowledgeCitation {

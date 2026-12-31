@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AdminConfigModule } from './admin-config/admin-config.module';
 import { AgentsModule } from './agents/agents.module';
 import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
@@ -9,6 +10,7 @@ import { ModelProvidersModule } from './model-providers/model-providers.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SandboxSettingsModule } from './sandbox-settings/sandbox-settings.module';
 import { SkillsModule } from './skills/skills.module';
+import { SystemConfigModule } from './system-config/system-config.module';
 import { UsersModule } from './users/users.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
@@ -17,7 +19,9 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ConfigModule.forRoot({ isGlobal: true }),
     I18nModule,
     PrismaModule,
+    SystemConfigModule,
     AuthModule,
+    AdminConfigModule,
     AgentsModule,
     SkillsModule,
     ConversationsModule,

@@ -7,6 +7,24 @@ export type MessageKey =
   | 'auth.missingToken'
   | 'auth.invalidToken'
   | 'auth.adminOnly'
+  | 'auth.usernameRegistered'
+  | 'auth.invalidUsername'
+  | 'auth.invalidCodeFormat'
+  | 'auth.captchaInvalid'
+  | 'auth.codeCooldown'
+  | 'auth.codeInvalid'
+  | 'auth.codeTooManyAttempts'
+  | 'auth.emailSendFailed'
+  | 'auth.oauthNotConfigured'
+  | 'auth.oauthFailed'
+  | 'auth.oauthStateInvalid'
+  | 'auth.oauthAccountInUse'
+  | 'auth.providerUnsupported'
+  | 'adminConfig.invalidSmtp'
+  | 'adminConfig.smtpNotConfigured'
+  | 'adminConfig.invalidRecipient'
+  | 'adminConfig.smtpTestFailed'
+  | 'adminConfig.incompleteProvider'
   | 'users.selfAdminChange'
   | 'agent.notFound'
   | 'agent.notFoundOrDisabled'
@@ -64,6 +82,12 @@ export type MessageKey =
   | 'validation.isIn'
   | 'validation.unknown'
   | 'field.email'
+  | 'field.username'
+  | 'field.identifier'
+  | 'field.code'
+  | 'field.captchaId'
+  | 'field.captchaAnswer'
+  | 'field.purpose'
   | 'field.name'
   | 'field.password'
   | 'field.slug'
@@ -147,11 +171,29 @@ export type TranslateFn = (
 export const messages: Record<Locale, Record<MessageKey, string>> = {
   en: {
     'auth.emailRegistered': 'email already registered',
-    'auth.invalidCredentials': 'invalid credentials',
+    'auth.invalidCredentials': 'invalid email/username or password',
     'auth.userNotFound': 'user not found',
     'auth.missingToken': 'missing token',
     'auth.invalidToken': 'invalid or expired token',
     'auth.adminOnly': 'only administrators can perform this action',
+    'auth.usernameRegistered': 'username is already taken',
+    'auth.invalidUsername': 'username must be 3-32 letters, numbers, underscores or hyphens',
+    'auth.invalidCodeFormat': 'enter the 6-digit verification code',
+    'auth.captchaInvalid': 'human verification failed, please refresh and try again',
+    'auth.codeCooldown': 'please wait {seconds}s before requesting another code',
+    'auth.codeInvalid': 'verification code is invalid or expired',
+    'auth.codeTooManyAttempts': 'too many attempts, please request a new code',
+    'auth.emailSendFailed': 'could not send the verification email, please try again later',
+    'auth.oauthNotConfigured': 'this sign-in method is not configured on the server',
+    'auth.oauthFailed': 'third-party sign-in failed, please try again',
+    'auth.oauthStateInvalid': 'sign-in session expired, please try again',
+    'auth.oauthAccountInUse': 'this third-party account is already bound to another piwork user',
+    'auth.providerUnsupported': 'unsupported sign-in provider',
+    'adminConfig.invalidSmtp': 'enter a valid SMTP host, port and sender email',
+    'adminConfig.smtpNotConfigured': 'SMTP is not configured yet',
+    'adminConfig.invalidRecipient': 'recipient email is invalid',
+    'adminConfig.smtpTestFailed': 'SMTP test failed: {message}',
+    'adminConfig.incompleteProvider': 'complete all required fields to enable {provider}',
     'users.selfAdminChange': 'you cannot change your own administrator role',
     'agent.notFound': 'agent not found',
     'agent.notFoundOrDisabled': 'agent not found or disabled',
@@ -225,6 +267,12 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.isIn': '{property} has an unsupported value',
     'validation.unknown': '{property} is invalid',
     'field.email': 'email',
+    'field.username': 'username',
+    'field.identifier': 'email or username',
+    'field.code': 'verification code',
+    'field.captchaId': 'verification challenge',
+    'field.captchaAnswer': 'human verification answer',
+    'field.purpose': 'purpose',
     'field.name': 'name',
     'field.password': 'password',
     'field.slug': 'slug',
@@ -296,11 +344,29 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
   },
   zh: {
     'auth.emailRegistered': '该邮箱已被注册',
-    'auth.invalidCredentials': '邮箱或密码错误',
+    'auth.invalidCredentials': '邮箱、用户名或密码错误',
     'auth.userNotFound': '用户不存在',
     'auth.missingToken': '缺少登录令牌',
     'auth.invalidToken': '登录令牌无效或已过期',
     'auth.adminOnly': '只有管理员才能执行此操作',
+    'auth.usernameRegistered': '该用户名已被使用',
+    'auth.invalidUsername': '用户名需为 3-32 位字母、数字、下划线或连字符',
+    'auth.invalidCodeFormat': '请输入 6 位验证码',
+    'auth.captchaInvalid': '人类识别失败，请刷新后重试',
+    'auth.codeCooldown': '请等待 {seconds} 秒后再获取验证码',
+    'auth.codeInvalid': '验证码无效或已过期',
+    'auth.codeTooManyAttempts': '尝试次数过多，请重新获取验证码',
+    'auth.emailSendFailed': '验证码邮件发送失败，请稍后重试',
+    'auth.oauthNotConfigured': '服务器尚未配置该登录方式',
+    'auth.oauthFailed': '第三方登录失败，请重试',
+    'auth.oauthStateInvalid': '登录会话已过期，请重试',
+    'auth.oauthAccountInUse': '该第三方账号已绑定其他 piwork 用户',
+    'auth.providerUnsupported': '不支持的登录方式',
+    'adminConfig.invalidSmtp': '请填写有效的 SMTP 主机、端口和发件邮箱',
+    'adminConfig.smtpNotConfigured': '尚未配置 SMTP',
+    'adminConfig.invalidRecipient': '收件邮箱格式无效',
+    'adminConfig.smtpTestFailed': 'SMTP 测试失败：{message}',
+    'adminConfig.incompleteProvider': '启用 {provider} 前请填写全部必填项',
     'users.selfAdminChange': '不能更改自己的管理员身份',
     'agent.notFound': '智能体不存在',
     'agent.notFoundOrDisabled': '智能体不存在或已禁用',
@@ -369,6 +435,12 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.isIn': '{property}的取值不受支持',
     'validation.unknown': '{property}无效',
     'field.email': '邮箱',
+    'field.username': '用户名',
+    'field.identifier': '邮箱或用户名',
+    'field.code': '验证码',
+    'field.captchaId': '人机验证',
+    'field.captchaAnswer': '人机验证答案',
+    'field.purpose': '用途',
     'field.name': '昵称',
     'field.password': '密码',
     'field.slug': 'slug',

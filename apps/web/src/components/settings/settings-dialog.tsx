@@ -8,7 +8,9 @@ import {
   type ComponentType,
   type FormEvent,
 } from 'react';
-import type { User } from '@oteam/shared';
+import type { OAuthProviderId, User } from '@oteam/shared';
+import type { AuthBindingsResponse } from '@oteam/shared';
+import { ProviderIcon } from '@/components/auth/provider-icons';
 import {
   Camera,
   Check,
@@ -18,6 +20,7 @@ import {
   Monitor,
   Moon,
   Settings as SettingsIcon,
+  SlidersHorizontal,
   Sun,
   UserRound,
   X,
@@ -36,13 +39,21 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
 import { useI18n } from '@/i18n';
 import type { Locale } from '@/i18n/messages';
+import { ConfigSection } from './config-section';
 import { ModelsIcon, ModelsSection } from './models-section';
 import { UsersIcon, UsersSection } from './users-section';
 import { SkillsIcon, SkillsSection } from './skills-section';
 import { SandboxIcon, SandboxSection } from './sandbox-section';
 import { cn } from '@/lib/utils';
 
-type SettingsTab = 'profile' | 'general' | 'models' | 'users' | 'skills' | 'sandbox';
+type SettingsTab =
+  | 'profile'
+  | 'general'
+  | 'config'
+  | 'models'
+  | 'users'
+  | 'skills'
+  | 'sandbox';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -50,6 +61,183 @@ interface SettingsDialogProps {
   user: User | null;
   onUserUpdated: (user: User) => void;
   onLogout: () => void;
+}
+
+function BindingsSection() {
+  const { t } = useI18n();
+  const [providers, setProviders] = useState<
+    AuthBindingsResponse['providers']
+  >([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<OAuthProviderId | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function refreshBindings(): Promise<void> {
+    const result = await api.authBindings();
+    setProviders(result.providers);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .authBindings()
+      .then((result) => {
+        if (!cancelled) setProviders(result.providers);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : t('settings.bindings.loadFailed'),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    function onMessage(event: MessageEvent): void {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as
+        | { type?: string; ok?: boolean; error?: string }
+        | null;
+      if (!data || data.type !== 'piwork-oauth-bind') return;
+      if (data.ok) {
+        setError('');
+        setNotice(t('settings.bindings.boundSuccess'));
+        void refreshBindings().catch(() => undefined);
+      } else {
+        setNotice('');
+        setError(data.error || t('settings.bindings.bindFailed'));
+      }
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t]);
+
+  function onBind(provider: OAuthProviderId): void {
+    setError('');
+    setNotice('');
+    const popup = window.open(
+      `${api.oauthStartUrl(provider)}?intent=bind`,
+      `piwork-oauth-bind-${provider}`,
+      'popup=yes,width=560,height=720',
+    );
+    if (!popup) {
+      setError(t('settings.bindings.popupBlocked'));
+      return;
+    }
+    popup.focus();
+  }
+
+  async function onUnbind(provider: OAuthProviderId): Promise<void> {
+    setBusy(provider);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api.unbindAccount(provider);
+      setProviders(result.providers);
+      setNotice(t('settings.bindings.unboundSuccess'));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t('settings.bindings.unbindFailed'),
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const visible = providers.filter(
+    (provider) => provider.enabled || provider.bound,
+  );
+
+  return (
+    <section className="space-y-4 rounded-2xl border bg-background p-5 sm:p-6">
+      <div>
+        <h3 className="text-base font-normal">{t('settings.bindings.title')}</h3>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          {t('settings.bindings.hint')}
+        </p>
+      </div>
+      {loading ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          {t('chat.loading')}
+        </p>
+      ) : visible.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('settings.bindings.empty')}
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {visible.map((provider) => (
+            <div
+              key={provider.provider}
+              className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background">
+                  <ProviderIcon
+                    provider={provider.provider}
+                    className="size-[18px]"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {t(`auth.provider.${provider.provider}`)}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {provider.bound
+                      ? provider.email || t('settings.bindings.bound')
+                      : provider.enabled
+                        ? t('settings.bindings.notBound')
+                        : t('settings.bindings.disabled')}
+                  </p>
+                </div>
+              </div>
+              {provider.bound ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy === provider.provider}
+                  onClick={() => void onUnbind(provider.provider)}
+                >
+                  {busy === provider.provider
+                    ? t('settings.saving')
+                    : t('settings.bindings.unbind')}
+                </Button>
+              ) : provider.enabled ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onBind(provider.provider)}
+                >
+                  {t('settings.bindings.bind')}
+                </Button>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {notice ? (
+        <p className="flex items-center gap-1 text-xs text-green-600">
+          <Check className="size-3.5" /> {notice}
+        </p>
+      ) : null}
+    </section>
+  );
 }
 
 function ProfileSection({
@@ -176,6 +364,7 @@ function ProfileSection({
   const identity = user?.name ?? user?.email ?? '';
 
   return (
+    <>
     <form
       id="settings-profile-form"
       onSubmit={(event) => void onSubmit(event)}
@@ -317,6 +506,10 @@ function ProfileSection({
       </section>
       ) : null}
     </form>
+    <div className="mt-4 sm:mt-5">
+      <BindingsSection />
+    </div>
+    </>
   );
 }
 
@@ -449,7 +642,14 @@ export function SettingsDialog({
   // Admin tabs disappear when the viewer is not (or no longer) an admin;
   // fall back to profile so a stale selection never renders admin content.
   useEffect(() => {
-    if (!user?.isAdmin && (tab === 'models' || tab === 'users' || tab === 'skills' || tab === 'sandbox')) {
+    if (
+      !user?.isAdmin &&
+      (tab === 'config' ||
+        tab === 'models' ||
+        tab === 'users' ||
+        tab === 'skills' ||
+        tab === 'sandbox')
+    ) {
       setTab('profile');
     }
   }, [user?.isAdmin, tab]);
@@ -460,7 +660,8 @@ export function SettingsDialog({
     { key: 'general', label: t('settings.general'), Icon: SettingsIcon },
   ];
   const adminTabs: TabDef[] = user?.isAdmin
-    ? [
+      ? [
+        { key: 'config', label: t('settings.config'), Icon: SlidersHorizontal },
         { key: 'users', label: t('settings.users'), Icon: UsersIcon },
         { key: 'models', label: t('settings.models'), Icon: ModelsIcon },
         { key: 'skills', label: t('settings.skills'), Icon: SkillsIcon },
@@ -561,6 +762,8 @@ export function SettingsDialog({
                 <GeneralSection />
               ) : tab === 'users' ? (
                 user?.isAdmin && <UsersSection me={user} />
+              ) : tab === 'config' ? (
+                user?.isAdmin && <ConfigSection />
               ) : tab === 'skills' ? (
                 user?.isAdmin && <SkillsSection />
               ) : tab === 'sandbox' ? (
