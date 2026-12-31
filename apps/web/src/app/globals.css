@@ -88,18 +88,14 @@
 /* ── oteam brand ─────────────────────────────────────────────────────────── */
 
 :root {
-  --oteam-red: #df1419;
-  --oteam-yellow: #fbc412;
-  --oteam-green: #089446;
-  --oteam-blue: #075fab;
-  --oteam-slogan: #46505e;
+  --piwork-slogan: #46505e;
   /* left-rail hover: light grey block from the reference row */
   --oteam-nav-hover: #eff1f2;
   --oteam-nav-hover-foreground: var(--foreground);
 }
 
 .dark {
-  --oteam-slogan: #b9c1ce;
+  --piwork-slogan: #b9c1ce;
   /* dark mode keeps the neutral accent hover */
   --oteam-nav-hover: var(--accent);
   --oteam-nav-hover-foreground: var(--accent-foreground);
@@ -167,8 +163,8 @@
 }
 
 /* full-screen boot splash */
-.oteam-splash {
-  --oteam-lockup: clamp(60px, 7.4vw, 96px);
+.piwork-splash {
+  --piwork-lockup-height: clamp(60px, 7.4vw, 96px);
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -182,12 +178,12 @@
   transition: opacity 260ms ease;
 }
 
-.oteam-splash--leaving {
+.piwork-splash--leaving {
   opacity: 0;
   pointer-events: none;
 }
 
-.oteam-splash::before {
+.piwork-splash::before {
   content: '';
   position: absolute;
   width: min(72vmin, 640px);
@@ -195,81 +191,90 @@
   border-radius: 9999px;
   background: conic-gradient(
     from 180deg,
-    rgba(223, 20, 25, 0.07),
-    rgba(251, 196, 18, 0.07),
-    rgba(8, 148, 70, 0.06),
-    rgba(7, 95, 171, 0.07),
-    rgba(223, 20, 25, 0.07)
+    rgba(56, 189, 248, 0.1),
+    rgba(37, 99, 235, 0.1),
+    rgba(30, 58, 138, 0.08),
+    rgba(56, 189, 248, 0.1)
   );
   filter: blur(90px);
   opacity: 0.55;
   pointer-events: none;
 }
 
-/* brand lockup: four-color O + "team" wordmark; size it via --oteam-lockup */
-.oteam-lockup {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--oteam-lockup) * 0.1595);
+/* brand lockup: P mark + "iwork" wordmark; size it via --piwork-lockup-height */
+.piwork-lockup {
+  display: inline-block;
+  height: var(--piwork-lockup-height, 32px);
+  line-height: 0;
 }
 
-.oteam-lockup__mark {
+.piwork-lockup__image {
   display: block;
-  width: var(--oteam-lockup);
-  height: var(--oteam-lockup);
-  overflow: visible;
+  height: 100%;
+  width: auto;
 }
 
-/* "team" wordmark lifted out of the supplied logo bitmap as an alpha mask,
-   so it inherits the current text color in light and dark themes. */
-.oteam-lockup__wordmark {
+.piwork-lockup__image--dark {
+  display: none;
+}
+
+.dark .piwork-lockup__image--light {
+  display: none;
+}
+
+.dark .piwork-lockup__image--dark {
   display: block;
-  width: calc(var(--oteam-lockup) * 3.362);
-  height: calc(var(--oteam-lockup) * 1.1104);
-  background-color: currentColor;
-  transform: translateY(calc(var(--oteam-lockup) * -0.0368));
-  -webkit-mask-image: url('/brand/oteam-wordmark.png');
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-image: url('/brand/oteam-wordmark.png');
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
+}
+
+/* standalone P mark used as an activity indicator */
+.piwork-mark {
+  display: block;
+  object-fit: contain;
+}
+
+.piwork-mark--animated {
+  animation: piwork-mark-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes piwork-mark-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* boot splash */
-.oteam-splash__lockup {
-  animation: oteam-splash-rise 550ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+.piwork-splash__lockup {
+  animation: piwork-splash-rise 550ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 /* left rail: the splash brand block at nav scale */
-.oteam-sidebar-brand {
-  --oteam-lockup: 22px;
+.piwork-sidebar-brand {
+  --piwork-lockup-height: 26px;
 }
 
-.oteam-sidebar-slogan {
-  font-family: 'Xu Jinglei', '方正静蕾简体', 'FZJingLeiS-R-GB', cursive;
-  font-size: 15px;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
-  color: var(--oteam-slogan);
-  white-space: nowrap;
+.piwork-auth-brand {
+  --piwork-lockup-height: 34px;
 }
 
-.oteam-splash__slogan {
+
+.piwork-splash__slogan {
   position: relative;
-  margin: calc(var(--oteam-lockup) * 0.36) 0 0;
-  font-family: 'Xu Jinglei', '方正静蕾简体', 'FZJingLeiS-R-GB', cursive;
+  margin: calc(var(--piwork-lockup-height) * 0.36) 0 0;
+  font-family: inherit;
   font-size: clamp(21px, 2.3vw, 28px);
   line-height: 1.4;
   letter-spacing: 0.06em;
-  color: var(--oteam-slogan);
-  animation: oteam-splash-rise 700ms 120ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  color: var(--piwork-slogan);
+  animation: piwork-splash-rise 700ms 120ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-@keyframes oteam-splash-rise {
+@keyframes piwork-splash-rise {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -277,88 +282,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* four-color O: four 0.5s strokes, one 2s loop, then repaint */
-.oteam-o--animated .oteam-o__fill {
-  animation: oteam-o-cycle 2s linear infinite;
-}
-
-.oteam-o--animated .oteam-o__fill path {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-}
-
-.oteam-o--animated .oteam-o__arc--1 {
-  animation: oteam-o-fill-1 2s linear infinite;
-}
-
-.oteam-o--animated .oteam-o__arc--2 {
-  animation: oteam-o-fill-2 2s linear infinite;
-}
-
-.oteam-o--animated .oteam-o__arc--3 {
-  animation: oteam-o-fill-3 2s linear infinite;
-}
-
-.oteam-o--animated .oteam-o__arc--4 {
-  animation: oteam-o-fill-4 2s linear infinite;
-}
-
-@keyframes oteam-o-cycle {
-  0% {
-    opacity: 0;
-  }
-  2%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes oteam-o-fill-1 {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  21%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes oteam-o-fill-2 {
-  0%,
-  21% {
-    stroke-dashoffset: 100;
-  }
-  42%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes oteam-o-fill-3 {
-  0%,
-  42% {
-    stroke-dashoffset: 100;
-  }
-  63%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes oteam-o-fill-4 {
-  0%,
-  63% {
-    stroke-dashoffset: 100;
-  }
-  84%,
-  100% {
-    stroke-dashoffset: 0;
   }
 }
 
@@ -391,19 +314,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .oteam-splash__lockup,
-  .oteam-splash__slogan {
+  .piwork-splash__lockup,
+  .piwork-splash__slogan,
+  .piwork-mark--animated {
     animation: none;
-  }
-
-  .oteam-o--animated .oteam-o__fill {
-    animation: none;
-    opacity: 1;
-  }
-
-  .oteam-o--animated .oteam-o__fill path {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 

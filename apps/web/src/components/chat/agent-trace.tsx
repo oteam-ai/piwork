@@ -11,7 +11,7 @@ import { ChangedFiles } from '@/components/chat/changed-files';
 import type { PreviewTarget } from '@/components/chat/file-preview';
 import { formatMessageTime, formatTokenUsage } from '@/lib/message-meta';
 import { DshBranch, DshCheck, DshCopy, DshDatabase } from '@/components/chat/dsh-icons';
-import { OteamMark } from '@/components/brand/oteam-mark';
+import { PiworkMark } from '@/components/brand/piwork-mark';
 import { cn } from '@/lib/utils';
 import { shortenDisplayPaths, useUserHome } from '@/lib/display-path';
 import { Markdown, StreamingMarkdown } from '@/components/chat/markdown';
@@ -187,7 +187,7 @@ function WorkingIndicator({ startedAt }: { startedAt?: string }) {
       role="status"
       className="mt-2 flex items-center gap-2 self-start py-0.5 text-[13px] leading-5 text-[#81858C] dark:text-[#ADB2B8]"
     >
-      <OteamMark animated className="size-4 shrink-0" />
+      <PiworkMark animated className="size-4 shrink-0" />
       <span className="tabular-nums">{label}</span>
     </div>
   );

@@ -13,8 +13,8 @@ import {
 import type {
   Agent, Conversation, Message, ModelProviderConfig, SkillSummary, User, Workspace,
 } from '@oteam/shared';
-import { OteamLockup } from '@/components/brand/oteam-lockup';
-import { OteamMark } from '@/components/brand/oteam-mark';
+import { PiworkLockup } from '@/components/brand/piwork-lockup';
+import { PiworkMark } from '@/components/brand/piwork-mark';
 import { Button } from '@/components/ui/button';
 import { ConversationView, type ConversationViewApi } from '@/components/chat/conversation-view';
 import { UserHomeContext, userHomeFromWorkspacePath } from '@/lib/display-path';
@@ -1715,7 +1715,7 @@ export function ChatPanel({
               title={t('chat.answering')}
               className="flex size-4 shrink-0 items-center justify-center"
             >
-              <OteamMark animated className="size-4" />
+              <PiworkMark animated className="size-4" />
             </span>
           ) : unread ? (
             <span
@@ -2206,8 +2206,7 @@ export function ChatPanel({
         ) : (
           <div className="flex shrink-0 items-center justify-between gap-2 p-4">
             <div className="flex min-w-0 flex-col items-start gap-1.5">
-              <OteamLockup className="oteam-sidebar-brand" />
-              <p className="oteam-sidebar-slogan">让AI在企业里真干活</p>
+              <PiworkLockup className="piwork-sidebar-brand" />
             </div>
             <button
               type="button"
@@ -2255,7 +2254,7 @@ export function ChatPanel({
                 )}
               >
                 {conversation.id === streamingConversationId ? (
-                  <OteamMark animated className="size-4" />
+                  <PiworkMark animated className="size-4" />
                 ) : (
                   <span className="relative">
                     <MessageSquare className="size-4" />
@@ -2596,13 +2595,11 @@ export function ChatPanel({
           <div className="mx-auto w-full min-w-0" style={{ maxWidth: contentWidth }}>
             {emptyState ? (
               <>
-                <div className="mb-8 flex flex-col items-center gap-3">
-                  <div className="flex items-center gap-3 [--oteam-lockup:40px]">
-                    <OteamMark className="oteam-lockup__mark shrink-0" />
-                    <h1 className="text-[28px] font-medium leading-10 text-foreground">
-                      {t('chat.heroTitle')}
-                    </h1>
-                  </div>
+                <div className="mb-8 flex items-center justify-center gap-3">
+                  <PiworkMark className="h-10 w-auto shrink-0" />
+                  <h1 className="text-[28px] font-medium leading-10 text-foreground">
+                    {t('chat.heroTitle')}
+                  </h1>
                 </div>
                 <div className="mb-2 flex items-center gap-2 px-1">
                   <button
