@@ -22,6 +22,7 @@ import {
   EmailCodeLoginDto,
   LoginDto,
   RegisterDto,
+  ResetPasswordDto,
   SendEmailCodeDto,
   UpdateProfileDto,
 } from './dto';
@@ -72,6 +73,12 @@ export class AuthController {
       dto.captchaId,
       dto.captchaAnswer,
     );
+  }
+
+  @Post('password/reset')
+  @HttpCode(200)
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 
   @Post('email-code/login')

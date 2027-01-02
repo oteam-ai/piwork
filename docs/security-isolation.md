@@ -112,7 +112,7 @@ oteam 当前对每个用户使用 `$PIWORK_HOME/<userId>` 作为“用户主目�
 | 资产           | 位置                              | 风险                       |
 | ------------ | ------------------------------- | ------------------------ |
 | 其他用户文件       | `$PIWORK_HOME/<otherUserId>`     | 跨租户数据泄漏                  |
-| 数据库          | `$PIWORK_HOME/oteam.db`          | 密码哈希、会话哈希、provider key   |
+| 数据库          | `$PIWORK_HOME/piwork.db`          | 密码哈希、会话哈希、provider key   |
 | 应用配置         | `apps/api/.env`                 | 市场 token、OIDC token、部署配置 |
 | Provider key | DB + `/tmp/oteam-models-*.json` | 模型服务被盗用、费用损失             |
 | 宿主凭据         | `~/.ssh`、`~/.bashrc`、云元数据       | 横向移动                     |
@@ -262,7 +262,7 @@ Browser
 
 #### H7. 目录与数据库权限过宽
 
-- 证据：[`paths.ts`](../apps/api/src/config/paths.ts) 的 `mkdirSync(home, { recursive: true })` 未设置 mode；实测 `~/.piwork` 为 0775、`oteam.db` 为 0644。
+- 证据：[`paths.ts`](../apps/api/src/config/paths.ts) 的 `mkdirSync(home, { recursive: true })` 未设置 mode；实测 `~/.piwork` 为 0775、`piwork.db` 为 0644。
 - 影响：同机其他 OS 用户可读数据库（密码哈希、会话哈希、明文 provider key）、用户文件、技能脚本。
 - 建议：`$PIWORK_HOME` 0700、用户目录 0700、DB 0600、runtime 目录 0700；启动时检查并告警。
 
@@ -1007,7 +1007,7 @@ bwrap --unshare-all --die-with-parent \
 
 ### 11.3 宿主加固
 
-- `$PIWORK_HOME` 0700；`oteam.db` 0600；用户目录 0700；runtime 0700。
+- `$PIWORK_HOME` 0700；`piwork.db` 0600；用户目录 0700；runtime 0700。
 - `apps/api/.env` 0600；不要提交到版本库。
 - 不要以 root 运行 API；不要挂载 Docker socket 到沙箱。
 - 使用反向代理 + TLS；Cookie 加 `Secure`/`SameSite`（与本方案独立）。

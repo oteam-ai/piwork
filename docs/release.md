@@ -93,4 +93,4 @@ PIWORK_HOME="$(mktemp -d)" ./node_modules/.bin/oteam --no-open
 └── package.json                    # 依赖为精确版本
 ```
 
-Prisma client 不随包发布：安装时 postinstall 会尽力生成，失败时 launcher 在首次启动时重新生成并初始化 `$PIWORK_HOME/oteam.db`。
+Prisma client 不随包发布：安装时 postinstall 会尽力生成，失败时 launcher 在首次启动时重新生成并初始化 `$PIWORK_HOME/piwork.db`。

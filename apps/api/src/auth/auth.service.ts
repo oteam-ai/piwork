@@ -34,6 +34,7 @@ import type {
   EmailCodeLoginDto,
   LoginDto,
   RegisterDto,
+  ResetPasswordDto,
   UpdateProfileDto,
 } from './dto';
 import { OAuthService, type OAuthProfile } from './oauth.service';
@@ -146,12 +147,18 @@ export class AuthService {
 
   async sendEmailCode(
     rawEmail: string,
-    purpose: 'login' | 'register',
+    purpose: 'login' | 'register' | 'reset',
     captchaId: string,
     captchaAnswer: string,
   ): Promise<EmailCodeResponse> {
     await this.verifyCaptcha(captchaId, captchaAnswer);
     const email = this.normalizeEmail(rawEmail);
+    if (purpose === 'reset') {
+      const user = await this.prisma.user.findUnique({ where: { email } });
+      if (!user) {
+        throw new BadRequestException(this.i18n.t('auth.emailNotRegistered'));
+      }
+    }
     const cooldownSeconds = this.emailCodeCooldownSeconds();
     const latest = await this.prisma.emailCode.findFirst({
       where: { email, purpose },
@@ -194,32 +201,7 @@ export class AuthService {
 
   async loginWithEmailCode(dto: EmailCodeLoginDto): Promise<AuthResult> {
     const email = this.normalizeEmail(dto.email);
-    const record = await this.prisma.emailCode.findFirst({
-      where: { email },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (!record || record.expiresAt.getTime() < Date.now()) {
-      if (record) {
-        await this.prisma.emailCode.deleteMany({ where: { id: record.id } });
-      }
-      throw new UnauthorizedException(this.i18n.t('auth.codeInvalid'));
-    }
-    if (record.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
-      throw new HttpException(
-        this.i18n.t('auth.codeTooManyAttempts'),
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-    const expected = Buffer.from(record.codeHash);
-    const actual = Buffer.from(this.hashEmailCode(email, dto.code));
-    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
-      await this.prisma.emailCode.update({
-        where: { id: record.id },
-        data: { attempts: { increment: 1 } },
-      });
-      throw new UnauthorizedException(this.i18n.t('auth.codeInvalid'));
-    }
-    await this.prisma.emailCode.deleteMany({ where: { email } });
+    await this.consumeEmailCode(email, dto.code, 'login');
 
     let user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -236,6 +218,22 @@ export class AuthService {
     }
     const token = await this.createSession(user.id);
     return { user: this.toPublic(user), token };
+  }
+
+  /** Sets a new password after a reset-purpose email code is verified. */
+  async resetPassword(dto: ResetPasswordDto): Promise<{ ok: true }> {
+    const email = this.normalizeEmail(dto.email);
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      throw new BadRequestException(this.i18n.t('auth.emailNotRegistered'));
+    }
+    await this.consumeEmailCode(email, dto.code, 'reset');
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await bcrypt.hash(dto.password, 10) },
+    });
+    await this.prisma.session.deleteMany({ where: { userId: user.id } });
+    return { ok: true };
   }
 
   async startOAuth(
@@ -719,6 +717,39 @@ export class AuthService {
     await this.prisma.humanChallenge.deleteMany({ where: { id } });
   }
 
+  private async consumeEmailCode(
+    email: string,
+    code: string,
+    purpose: 'login' | 'reset',
+  ): Promise<void> {
+    const record = await this.prisma.emailCode.findFirst({
+      where: { email, purpose },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!record || record.expiresAt.getTime() < Date.now()) {
+      if (record) {
+        await this.prisma.emailCode.deleteMany({ where: { id: record.id } });
+      }
+      throw new UnauthorizedException(this.i18n.t('auth.codeInvalid'));
+    }
+    if (record.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
+      throw new HttpException(
+        this.i18n.t('auth.codeTooManyAttempts'),
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    const expected = Buffer.from(record.codeHash);
+    const actual = Buffer.from(this.hashEmailCode(email, code));
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      await this.prisma.emailCode.update({
+        where: { id: record.id },
+        data: { attempts: { increment: 1 } },
+      });
+      throw new UnauthorizedException(this.i18n.t('auth.codeInvalid'));
+    }
+    await this.prisma.emailCode.deleteMany({ where: { email, purpose } });
+  }
+
   private emailCodeCooldownSeconds(): number {
     const configured = Number(
       this.config.get<string>('AUTH_EMAIL_CODE_COOLDOWN_SECONDS') ?? 60,
@@ -739,10 +770,21 @@ export class AuthService {
       return false;
     }
     const zh = this.i18n.locale() === 'zh';
-    const subject = zh ? 'piwork 登录验证码' : 'Your piwork sign-in code';
-    const text = zh
-      ? `你的 piwork 验证码是 ${code}，10 分钟内有效。如非本人操作，请忽略此邮件。`
-      : `Your piwork verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`;
+    const reset = purpose === 'reset';
+    const subject = reset
+      ? zh
+        ? 'piwork 重置密码验证码'
+        : 'Your piwork password reset code'
+      : zh
+        ? 'piwork 登录验证码'
+        : 'Your piwork sign-in code';
+    const text = reset
+      ? zh
+        ? `你的 piwork 重置密码验证码是 ${code}，10 分钟内有效。如非本人操作，请忽略此邮件。`
+        : `Your piwork password reset code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`
+      : zh
+        ? `你的 piwork 验证码是 ${code}，10 分钟内有效。如非本人操作，请忽略此邮件。`
+        : `Your piwork verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`;
     try {
       await this.mail.send({ to: email, subject, text });
       return true;

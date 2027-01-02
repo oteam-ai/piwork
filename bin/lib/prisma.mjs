@@ -11,7 +11,7 @@ function databaseUrl(env) {
   if (env.DATABASE_URL) return env.DATABASE_URL;
   const home = env.PIWORK_HOME;
   if (!home) return undefined;
-  return `file:${join(home, 'oteam.db').replace(/\\/g, '/')}`;
+  return `file:${join(home, 'piwork.db').replace(/\\/g, '/')}`;
 }
 
 export function resolvePrismaCli() {

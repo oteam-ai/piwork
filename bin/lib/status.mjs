@@ -35,7 +35,7 @@ export async function statusCommand() {
   const home = resolveHome();
   const state = readState(home);
   const { env, envFile } = loadRuntimeEnv(home);
-  const dbFile = join(home, 'oteam.db');
+  const dbFile = join(home, 'piwork.db');
   const running = Boolean(
     state && isPidAlive(state.pid) && pidMatches(state.pid, ['oteam']),
   );

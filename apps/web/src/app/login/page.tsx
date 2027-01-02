@@ -58,6 +58,9 @@ export default function LoginPage() {
   useEffect(() => {
     const message = formatOAuthError(window.location.search, t);
     if (message) setError(message);
+    if (new URLSearchParams(window.location.search).get('reset') === '1') {
+      setNotice(t('reset.success'));
+    }
   }, [t]);
 
   useEffect(() => {
@@ -234,6 +237,14 @@ export default function LoginPage() {
               />
             }
           />
+          <div className="flex justify-end">
+            <Link
+              href="/reset-password"
+              className="text-xs font-medium text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
+            >
+              {t('login.forgotPassword')}
+            </Link>
+          </div>
           {error ? <AuthError message={error} /> : null}
           {!error && notice ? <AuthNotice message={notice} /> : null}
           <AuthSubmit loading={loading} loadingText={t('login.submitting')}>
@@ -279,25 +290,6 @@ export default function LoginPage() {
               </button>
             </div>
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => void loadCaptcha()}
-                aria-label={t('login.refreshCaptcha')}
-                className="h-12 w-[128px] shrink-0 overflow-hidden rounded-xl border border-black/[0.08] bg-white sm:h-11 dark:border-white/10"
-              >
-                {captcha ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- inline SVG data URL
-                  <img
-                    src={captcha.image}
-                    alt={t('login.captchaAlt')}
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <span className="flex h-full items-center justify-center text-xs text-neutral-400">
-                    {captchaLoading ? '…' : t('login.captchaLoad')}
-                  </span>
-                )}
-              </button>
               <div className="min-w-0 flex-1">
                 <AuthField
                   id="captcha-answer"
@@ -320,6 +312,25 @@ export default function LoginPage() {
                   required
                 />
               </div>
+              <button
+                type="button"
+                onClick={() => void loadCaptcha()}
+                aria-label={t('login.refreshCaptcha')}
+                className="h-12 w-[128px] shrink-0 overflow-hidden rounded-xl border border-black/[0.08] bg-white sm:h-11 dark:border-white/10"
+              >
+                {captcha ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- inline SVG data URL
+                  <img
+                    src={captcha.image}
+                    alt={t('login.captchaAlt')}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-xs text-neutral-400">
+                    {captchaLoading ? '…' : t('login.captchaLoad')}
+                  </span>
+                )}
+              </button>
             </div>
             <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
               {t('login.captchaHint')}

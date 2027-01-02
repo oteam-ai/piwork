@@ -115,7 +115,7 @@ export const api = {
   captcha: () => request<CaptchaResponse>('/auth/captcha'),
   sendEmailCode: (
     email: string,
-    purpose: 'login' | 'register' = 'login',
+    purpose: 'login' | 'register' | 'reset' = 'login',
     captcha?: { captchaId: string; captchaAnswer: string },
   ) =>
     request<EmailCodeResponse>('/auth/email-code/send', {
@@ -126,6 +126,11 @@ export const api = {
     request<AuthResponse>('/auth/email-code/login', {
       method: 'POST',
       body: JSON.stringify({ email, code, ...(name ? { name } : {}) }),
+    }),
+  resetPassword: (email: string, code: string, password: string) =>
+    request<{ ok: true }>('/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, password }),
     }),
   oauthStartUrl: (provider: OAuthProviderId) =>
     `${BASE}/api/auth/oauth/${encodeURIComponent(provider)}/start`,

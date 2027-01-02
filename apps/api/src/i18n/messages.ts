@@ -15,6 +15,8 @@ export type MessageKey =
   | 'auth.codeInvalid'
   | 'auth.codeTooManyAttempts'
   | 'auth.emailSendFailed'
+  | 'auth.emailNotRegistered'
+  | 'auth.weakPassword'
   | 'auth.oauthNotConfigured'
   | 'auth.oauthFailed'
   | 'auth.oauthStateInvalid'
@@ -184,6 +186,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'auth.codeInvalid': 'verification code is invalid or expired',
     'auth.codeTooManyAttempts': 'too many attempts, please request a new code',
     'auth.emailSendFailed': 'could not send the verification email, please try again later',
+    'auth.emailNotRegistered': 'this email is not registered',
+    'auth.weakPassword':
+      'password must include uppercase and lowercase letters, numbers, and symbols',
     'auth.oauthNotConfigured': 'this sign-in method is not configured on the server',
     'auth.oauthFailed': 'third-party sign-in failed, please try again',
     'auth.oauthStateInvalid': 'sign-in session expired, please try again',
@@ -357,6 +362,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'auth.codeInvalid': '验证码无效或已过期',
     'auth.codeTooManyAttempts': '尝试次数过多，请重新获取验证码',
     'auth.emailSendFailed': '验证码邮件发送失败，请稍后重试',
+    'auth.emailNotRegistered': '该邮箱尚未注册',
+    'auth.weakPassword': '密码需包含大小写字母、数字和符号',
     'auth.oauthNotConfigured': '服务器尚未配置该登录方式',
     'auth.oauthFailed': '第三方登录失败，请重试',
     'auth.oauthStateInvalid': '登录会话已过期，请重试',

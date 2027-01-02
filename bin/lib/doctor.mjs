@@ -75,7 +75,7 @@ export async function doctorCommand() {
     );
   }
 
-  const dbFile = join(home, 'oteam.db');
+  const dbFile = join(home, 'piwork.db');
   line(
     existsSync(dbFile) ? 'ok' : 'warn',
     t('doctor.database'),

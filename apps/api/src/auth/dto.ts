@@ -56,8 +56,8 @@ export class SendEmailCodeDto {
   email!: string;
 
   @IsOptional()
-  @IsIn(['login', 'register'])
-  purpose?: 'login' | 'register';
+  @IsIn(['login', 'register', 'reset'])
+  purpose?: 'login' | 'register' | 'reset';
 
   @IsString()
   @MaxLength(64)
@@ -79,6 +79,20 @@ export class EmailCodeLoginDto {
   @IsString()
   @MaxLength(64)
   name?: string;
+}
+
+export class ResetPasswordDto {
+  @IsEmail()
+  email!: string;
+
+  @Matches(/^\d{6}$/, { message: 'auth.invalidCodeFormat' })
+  code!: string;
+
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(PASSWORD_PATTERN, { message: 'auth.weakPassword' })
+  password!: string;
 }
 
 export class UpdateProfileDto {

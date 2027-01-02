@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { AGENT_ENV_KEYS, buildAgentEnv, isDeniedEnvKey } from '../src/agents/sandbox/env.ts';
 
 const HOST_SECRETS = {
-  DATABASE_URL: 'file:/home/u/.piwork/oteam.db',
+  DATABASE_URL: 'file:/home/u/.piwork/piwork.db',
   SKILLS_SH_API_TOKEN: 'secret-token',
   GITHUB_TOKEN: 'ghp_secret',
   VERCEL_OIDC_TOKEN: 'oidc-secret',

@@ -144,7 +144,7 @@ async function main() {
   mkdirSync(join(runtimeDir, 'models'), { recursive: true });
   writeFileSync(join(ws, 'hello.txt'), 'hello sandbox');
   writeFileSync(join(u2, 'private.txt'), 'other user secret');
-  writeFileSync(join(home, 'oteam.db'), 'fake database secret');
+  writeFileSync(join(home, 'piwork.db'), 'fake database secret');
   writeFileSync(join(runtimeDir, 'models', 'fake.json'), '{"apiKey":"FAKE_SECRET"}');
   const hostTmpMarker = `oteam-verify-marker-${process.pid}`;
   writeFileSync(join(tmpdir(), hostTmpMarker), 'host tmp');
@@ -231,7 +231,7 @@ async function main() {
 
   await testCase('4', 'host secrets unreadable via fs', async () => {
     const targets = [
-      join(home, 'oteam.db'),
+      join(home, 'piwork.db'),
       join(API_ROOT, '.env'),
       join(homedir(), '.bashrc'),
       '/etc/shadow',
@@ -349,7 +349,7 @@ async function main() {
 
   await testCase('14', 'symlink to host db is refused', async () => {
     const link = toView(join(u1, 'leak'));
-    const ln = await exec(session, `ln -s ${join(home, 'oteam.db')} ${link}`, opts);
+    const ln = await exec(session, `ln -s ${join(home, 'piwork.db')} ${link}`, opts);
     assert(ln.exitCode === 0, 'ln failed');
     let err = null;
     try {

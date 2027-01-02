@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const DATABASE_FILENAME = 'oteam.db';
+export const DATABASE_FILENAME = 'piwork.db';
 
 /**
  * Data home directory. Override with PIWORK_HOME; defaults to ~/.piwork
@@ -60,7 +60,7 @@ export function getSandboxRuntimeDir(): string {
 
 /**
  * Prisma reads DATABASE_URL when the client is constructed, i.e. before the
- * Nest container wires providers. Default it to $PIWORK_HOME/oteam.db early
+ * Nest container wires providers. Default it to $PIWORK_HOME/piwork.db early
  * in bootstrap; an explicitly provided DATABASE_URL wins (Prisma CLI use).
  */
 export function ensureDatabaseUrl(): string {
